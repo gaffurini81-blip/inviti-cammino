@@ -60,26 +60,6 @@ export function renderLoginPage(opts: LoginPageOptions): string {
         </p>
       </div>
 
-      <!-- Selettore Accedi / Nuovo Account ottimizzato touch per smartphone -->
-      <div class="auth-tabs" role="tablist" aria-label="Modalità di accesso">
-        <button
-          type="button"
-          class="auth-tab-btn${mode === 'login' ? ' is-active' : ''}"
-          id="tab-btn-login"
-          data-auth-switch="login"
-        >
-          Accedi
-        </button>
-        <button
-          type="button"
-          class="auth-tab-btn${mode === 'register' ? ' is-active' : ''}"
-          id="tab-btn-register"
-          data-auth-switch="register"
-        >
-          Nuovo Account
-        </button>
-      </div>
-
       ${
         opts.error
           ? `<div class="notice-box notice-box--error" id="auth-error-alert" role="alert">

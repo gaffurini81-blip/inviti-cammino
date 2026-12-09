@@ -40,7 +40,7 @@ test('Isolamento Multi-Comunità: Login, Registrazione libera, inviti visibili s
   assert.equal(loginPageRes.status, 200);
   const loginHtml = await loginPageRes.text();
   assert.match(loginHtml, /6 mesi/);
-  assert.match(loginHtml, /Nuovo Account/);
+  assert.match(loginHtml, /Crea nuovo account/);
 
   // 2. Registrazione Responsabile 1ª Comunità (Marco)
   const reg1 = new FormData();

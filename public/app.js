@@ -29,21 +29,17 @@
 
   // Event delegation for mobile-friendly interactive actions
   document.addEventListener('click', (e) => {
-    // 1. Switch Login / Registration tabs without page reload
+    // 1. Switch Login / Registration views without page reload
     const authSwitch = e.target.closest('[data-auth-switch]');
     if (authSwitch) {
       const mode = authSwitch.getAttribute('data-auth-switch');
       const loginForm = document.getElementById('auth-form-login');
       const regForm = document.getElementById('auth-form-register');
-      const tabLogin = document.getElementById('tab-btn-login');
-      const tabReg = document.getElementById('tab-btn-register');
       const heading = document.getElementById('auth-page-heading');
-      if (loginForm && regForm && tabLogin && tabReg) {
+      if (loginForm && regForm) {
         const isReg = mode === 'register';
         loginForm.hidden = isReg;
         regForm.hidden = !isReg;
-        tabLogin.classList.toggle('is-active', !isReg);
-        tabReg.classList.toggle('is-active', isReg);
         if (heading) {
           heading.textContent = isReg
             ? 'Registra la tua Comunità'
