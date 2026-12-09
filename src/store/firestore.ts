@@ -38,6 +38,7 @@ export class FirestoreEventStore implements EventStore {
   constructor(databaseId?: string) {
     this.db = new Firestore({
       ignoreUndefinedProperties: true,
+      preferRest: true,
       ...(databaseId ? { databaseId } : {}),
     });
   }

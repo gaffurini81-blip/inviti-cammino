@@ -796,5 +796,20 @@ export function createApp(config: AppConfig): Hono {
     return c.html(renderNotFoundPage(baseUrl), 404);
   });
 
+  app.onError((err, c) => {
+    console.error('[app-error]', c.req.method, c.req.path, err);
+    const baseUrl = resolveBaseUrl(c, config.publicBaseUrl);
+    const msg = err instanceof Error ? err.message : String(err);
+    let hint = 'Si è verificato un errore interno del server. Riprova tra qualche istante.';
+    if (/PERMISSION_DENIED|Missing or insufficient permissions/i.test(msg)) {
+      hint =
+        'Errore permessi Cloud Firestore (PERMISSION_DENIED): assegna il ruolo "Utente Cloud Datastore" (roles/datastore.user) al service account di Cloud Run nella sezione IAM di Google Cloud.';
+    } else if (/NOT_FOUND|does not exist/i.test(msg)) {
+      hint =
+        'Database Cloud Firestore non trovato (NOT_FOUND): verifica che il database "(default)" esista nello stesso progetto Google Cloud di Cloud Run.';
+    }
+    return c.html(renderNotFoundPage(baseUrl, hint), 500);
+  });
+
   return app;
 }
