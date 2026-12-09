@@ -37,12 +37,18 @@
       const regForm = document.getElementById('auth-form-register');
       const tabLogin = document.getElementById('tab-btn-login');
       const tabReg = document.getElementById('tab-btn-register');
+      const heading = document.getElementById('auth-page-heading');
       if (loginForm && regForm && tabLogin && tabReg) {
         const isReg = mode === 'register';
         loginForm.hidden = isReg;
         regForm.hidden = !isReg;
         tabLogin.classList.toggle('is-active', !isReg);
         tabReg.classList.toggle('is-active', isReg);
+        if (heading) {
+          heading.textContent = isReg
+            ? 'Registra la tua Comunità'
+            : 'Accedi ai tuoi inviti';
+        }
       }
       return;
     }

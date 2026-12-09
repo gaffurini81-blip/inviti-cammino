@@ -53,14 +53,14 @@ export function renderLoginPage(opts: LoginPageOptions): string {
           ${CROSS_ORNAMENT_SVG}
         </div>
         <span class="eyebrow-tag">Area Responsabili di Comunità</span>
-        <h1>${mode === 'register' ? 'Registra la tua Comunità' : 'Accedi ai tuoi inviti'}</h1>
+        <h1 id="auth-page-heading">${mode === 'register' ? 'Registra la tua Comunità' : 'Accedi ai tuoi inviti'}</h1>
         <p class="lead-text" style="margin-bottom: 1.1rem;">
           Ogni responsabile vede e gestisce esclusivamente gli inviti creati con il proprio accesso.
           <em>Gli invitati che ricevono il link su WhatsApp non devono registrarsi.</em>
         </p>
       </div>
 
-      <!-- Selettore Accedi / Registrati ottimizzato touch per smartphone -->
+      <!-- Selettore Accedi / Nuovo Account ottimizzato touch per smartphone -->
       <div class="auth-tabs" role="tablist" aria-label="Modalità di accesso">
         <button
           type="button"
@@ -145,6 +145,15 @@ export function renderLoginPage(opts: LoginPageOptions): string {
         <button type="submit" class="btn btn-primary btn-full" id="submit-login-btn">
           Entra nella Bacheca
         </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-full"
+          id="open-register-form-btn"
+          data-auth-switch="register"
+        >
+          Crea nuovo account
+        </button>
       </form>
 
       <!-- FORM REGISTRAZIONE LIBERA MULTI-COMUNITÀ -->
@@ -225,6 +234,15 @@ export function renderLoginPage(opts: LoginPageOptions): string {
 
         <button type="submit" class="btn btn-primary btn-full" id="submit-register-btn">
           Crea account e inizia
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-full"
+          id="back-to-login-btn"
+          data-auth-switch="login"
+        >
+          ← Hai già un account? Torna al Login
         </button>
       </form>
 
