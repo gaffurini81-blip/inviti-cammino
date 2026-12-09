@@ -247,7 +247,28 @@ function escapeCsvCell(value: string | number): string {
   return safe;
 }
 
+function formatExcelDate(iso: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    return new Intl.DateTimeFormat('it-IT', {
+      timeZone: 'Europe/Rome',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+      .format(d)
+      .replace(',', '');
+  } catch {
+    return iso;
+  }
+}
+
 export function buildRsvpsCsv(rsvps: RsvpRecord[]): string {
+  const DELIMITER = ';'; // Standard separatore colonne per Microsoft Excel in italiano
   const headers = [
     'Nome / Famiglia',
     'Stato',
@@ -257,7 +278,7 @@ export function buildRsvpsCsv(rsvps: RsvpRecord[]): string {
     'Contatto',
     'Data Risposta',
   ];
-  const rows = [headers.map(escapeCsvCell).join(',')];
+  const rows = [headers.map(escapeCsvCell).join(DELIMITER)];
 
   for (const r of rsvps) {
     const totalPeople = r.status === 'no' ? 0 : 1 + r.companionsCount;
@@ -269,10 +290,10 @@ export function buildRsvpsCsv(rsvps: RsvpRecord[]): string {
         totalPeople,
         r.dietaryNotes,
         r.contact,
-        r.updatedAt || r.createdAt,
+        formatExcelDate(r.updatedAt || r.createdAt),
       ]
         .map(escapeCsvCell)
-        .join(',')
+        .join(DELIMITER)
     );
   }
   // Prepend UTF-8 BOM so Microsoft Excel opens accented Italian characters properly

@@ -144,6 +144,15 @@ test('Isolamento Multi-Comunità: Login, Registrazione libera, inviti visibili s
   ).text();
   assert.match(manageMarcoHtml, /id="stat-confirmed-people">3</);
 
+  // Verifica export CSV con separatore ';' compatibile con Excel italiano
+  const csvRes = await app.request(`/g/${tokenMarco}/export.csv`, {
+    headers: { Cookie: cookieMarco },
+  });
+  assert.equal(csvRes.status, 200);
+  const csvText = await csvRes.text();
+  assert.match(csvText, /Nome \/ Famiglia;Stato;Accompagnatori;Totale Persone/);
+  assert.match(csvText, /Famiglia Verdi;Partecipo;2;3;1 senza lattosio;/);
+
   store.close();
 });
 
