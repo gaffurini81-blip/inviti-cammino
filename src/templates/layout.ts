@@ -1,5 +1,24 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { SessionPayload } from '../auth.js';
 import { escapeHtml } from '../utils.js';
+
+const __layoutDir = path.dirname(fileURLToPath(import.meta.url));
+const __publicDir = path.resolve(__layoutDir, '../../public');
+
+function computeAssetVersion(): string {
+  try {
+    const css = fs.readFileSync(path.join(__publicDir, 'styles.css'));
+    const js = fs.readFileSync(path.join(__publicDir, 'app.js'));
+    return crypto.createHash('sha1').update(css).update(js).digest('hex').slice(0, 8);
+  } catch {
+    return String(Date.now());
+  }
+}
+
+const ASSET_VERSION = computeAssetVersion();
 
 export type NavContextMode = 'guest' | 'auth' | 'organizer' | 'superadmin';
 
@@ -109,7 +128,7 @@ export function renderLayout(meta: PageMeta, bodyHtml: string): string {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=${ASSET_VERSION}">
   ${meta.extraHeadHtml || ''}
 </head>
 <body>
@@ -167,7 +186,7 @@ export function renderLayout(meta: PageMeta, bodyHtml: string): string {
   }
 
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=${ASSET_VERSION}" defer></script>
 </body>
 </html>`;
 }
