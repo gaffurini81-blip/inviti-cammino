@@ -1,0 +1,18 @@
+{
+  "name": "Inviti di Comunità",
+  "short_name": "Inviti Comunità",
+  "description": "Crea e condividi inviti comunitari su WhatsApp e raccogli le adesioni.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F2E8",
+  "theme_color": "#7B2D26",
+  "lang": "it-IT",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23FAF6EF'/%3E%3Cpath d='M96 28v136M48 76h96' stroke='%237B2D26' stroke-width='13' stroke-linecap='round'/%3E%3Ccircle cx='96' cy='76' r='14' fill='%23B58932'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
