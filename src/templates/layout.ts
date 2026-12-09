@@ -63,7 +63,7 @@ export function renderLayout(meta: PageMeta, bodyHtml: string): string {
             ? `<a href="/superadmin" class="header-action-link header-action-link--gold" id="nav-superadmin-link">Super Admin</a>`
             : ''
         }
-        <a href="/#crea-invito" class="header-action-link" id="nav-create-link">+ Nuovo</a>
+        <a href="/nuovo" class="header-action-link" id="nav-create-link">+ Nuovo</a>
         <form method="POST" action="/logout" style="margin:0;">
           <button type="submit" class="header-logout-btn" id="nav-logout-btn" title="Esci (${escapeHtml(
             session.email

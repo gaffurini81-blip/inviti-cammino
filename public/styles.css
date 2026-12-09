@@ -1290,6 +1290,134 @@ details.accordion-panel[open] summary {
   z-index: 1000;
 }
 
+/* Simplified 2-Button Dashboard (Smartphone-first) */
+.dashboard-action-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 520px) {
+  .dashboard-action-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dashboard-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.35rem;
+  min-height: 122px;
+  padding: 1.35rem 1.1rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.dashboard-action-btn:active {
+  transform: translateY(1px);
+}
+
+.dashboard-action-btn--primary {
+  background: var(--accent-crimson);
+  color: #FFFFFF;
+  border: 1.5px solid var(--accent-crimson);
+  box-shadow: 0 8px 20px -10px rgba(123, 45, 38, 0.55);
+}
+
+.dashboard-action-btn--primary:hover {
+  background: var(--accent-crimson-hover);
+}
+
+.dashboard-action-btn--secondary {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-gold);
+}
+
+.dashboard-action-btn--secondary:hover {
+  background: var(--accent-gold-soft);
+}
+
+.dashboard-action-btn__icon {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.dashboard-action-btn__title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.dashboard-action-btn__sub {
+  font-size: 0.82rem;
+  opacity: 0.88;
+}
+
+/* Back navigation row on /inviti and /nuovo */
+.top-back-row {
+  margin-bottom: 0.7rem;
+}
+
+.back-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.3rem 0.2rem;
+}
+
+.back-nav-link:hover {
+  color: var(--accent-crimson);
+}
+
+/* Active / All Events Filter Tabs on /inviti */
+.events-filter-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  padding: 0.3rem;
+  border-radius: var(--radius-md);
+  margin: 0.9rem 0 0.65rem;
+}
+
+.events-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  touch-action: manipulation;
+}
+
+.events-filter-tab.is-active {
+  background: var(--bg-card);
+  color: var(--accent-crimson);
+  box-shadow: 0 2px 6px rgba(38, 30, 24, 0.08);
+}
+
+.status-badge--archived {
+  background: #ECE6DA;
+  color: var(--text-muted);
+}
+
 @media print {
   .site-header,
   .site-footer,

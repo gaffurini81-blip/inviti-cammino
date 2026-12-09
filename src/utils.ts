@@ -130,6 +130,24 @@ export function isDeadlinePassed(deadlineIso: string): boolean {
   return Date.now() > deadlineEnd.getTime() + 2 * 60 * 60 * 1000;
 }
 
+/**
+ * Un invito è considerato "attivo" se la data odierna (fuso italiano Europe/Rome)
+ * è al massimo 2 giorni successiva alla data dell'evento (oggi <= data_evento + 2 giorni).
+ */
+export function isEventActive(eventDateIso: string, now = new Date()): boolean {
+  const parsed = parseLocalDateTime(eventDateIso);
+  if (!parsed) return true;
+  const cutoffDate = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day + 2));
+  const cutoffYmd = cutoffDate.toISOString().slice(0, 10);
+  const todayRomeYmd = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  return todayRomeYmd <= cutoffYmd;
+}
+
 export function computeEventStats(rsvps: RsvpRecord[]): EventStats {
   let yesResponses = 0;
   let maybeResponses = 0;

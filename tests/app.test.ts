@@ -100,19 +100,78 @@ test('Isolamento Multi-Comunità: Login, Registrazione libera, inviti visibili s
   });
   assert.equal(createLucaRes.status, 303);
 
-  // 6. Verifica isolamento Bacheca: Marco vede SOLO il suo invito, Luca vede SOLO il suo
+  // 6. Verifica Bacheca semplificata (/), pagina /nuovo e isolamento su /inviti (attivi <= +2gg vs tutti)
   const dashMarcoHtml = await (
     await app.request('/', { headers: { Cookie: cookieMarco } })
   ).text();
-  assert.match(dashMarcoHtml, /Convivenza Prima Comunità/);
-  assert.doesNotMatch(dashMarcoHtml, /Agape Seconda Comunità/);
+  assert.match(dashMarcoHtml, /id="btn-manage-invites"/);
+  assert.match(dashMarcoHtml, /id="btn-create-invite"/);
+  assert.doesNotMatch(dashMarcoHtml, /id="create-event-form"/, 'Form creazione non deve più stare in home');
   assert.match(dashMarcoHtml, /retention-popup-backdrop/, 'Popup informativo 6 mesi presente');
 
-  const dashLucaHtml = await (
-    await app.request('/', { headers: { Cookie: cookieLuca } })
+  // Verifica pagina /nuovo senza campi data fine e scadenza adesioni
+  const nuovoHtml = await (
+    await app.request('/nuovo', { headers: { Cookie: cookieMarco } })
   ).text();
-  assert.match(dashLucaHtml, /Agape Seconda Comunità/);
-  assert.doesNotMatch(dashLucaHtml, /Convivenza Prima Comunità/);
+  assert.match(nuovoHtml, /id="create-event-form"/);
+  assert.doesNotMatch(nuovoHtml, /name="eventEndDate"/);
+  assert.doesNotMatch(nuovoHtml, /name="rsvpDeadline"/);
+
+  // Creiamo per Marco un invito di 2 giorni fa (deve essere ATTIVO) e uno di 5 giorni fa (CONCLUSO)
+  const formatLocalDay = (offsetDays: number) => {
+    const d = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
+    const ymd = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Rome',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
+    return `${ymd}T10:00`;
+  };
+
+  const evTwoDaysAgo = new FormData();
+  evTwoDaysAgo.set('title', 'Incontro Di Due Giorni Fa');
+  evTwoDaysAgo.set('category', 'Incontro di comunità');
+  evTwoDaysAgo.set('eventDate', formatLocalDay(-2));
+  evTwoDaysAgo.set('location', 'Saletta');
+  await app.request('/events', {
+    method: 'POST',
+    body: evTwoDaysAgo,
+    headers: { Cookie: cookieMarco },
+  });
+
+  const evFiveDaysAgo = new FormData();
+  evFiveDaysAgo.set('title', 'Incontro Concluso Cinque Giorni Fa');
+  evFiveDaysAgo.set('category', 'Incontro di comunità');
+  evFiveDaysAgo.set('eventDate', formatLocalDay(-5));
+  evFiveDaysAgo.set('location', 'Saletta');
+  await app.request('/events', {
+    method: 'POST',
+    body: evFiveDaysAgo,
+    headers: { Cookie: cookieMarco },
+  });
+
+  // Default /inviti mostra SOLO gli attivi di Marco (futuro + 2 giorni fa) e nasconde quello di 5 giorni fa e quello di Luca
+  const activeMarcoHtml = await (
+    await app.request('/inviti', { headers: { Cookie: cookieMarco } })
+  ).text();
+  assert.match(activeMarcoHtml, /Convivenza Prima Comunità/);
+  assert.match(activeMarcoHtml, /Incontro Di Due Giorni Fa/);
+  assert.doesNotMatch(activeMarcoHtml, /Incontro Concluso Cinque Giorni Fa/);
+  assert.doesNotMatch(activeMarcoHtml, /Agape Seconda Comunità/);
+
+  // /inviti?filtro=tutti mostra anche quello concluso di 5 giorni fa (ma mai quello di Luca)
+  const allMarcoHtml = await (
+    await app.request('/inviti?filtro=tutti', { headers: { Cookie: cookieMarco } })
+  ).text();
+  assert.match(allMarcoHtml, /Incontro Concluso Cinque Giorni Fa/);
+  assert.doesNotMatch(allMarcoHtml, /Agape Seconda Comunità/);
+
+  const activeLucaHtml = await (
+    await app.request('/inviti', { headers: { Cookie: cookieLuca } })
+  ).text();
+  assert.match(activeLucaHtml, /Agape Seconda Comunità/);
+  assert.doesNotMatch(activeLucaHtml, /Convivenza Prima Comunità/);
 
   // 7. Luca NON può accedere nemmeno conoscendo il link /g/:token di Marco (403 Forbidden)
   const crossAccess = await app.request(`/g/${tokenMarco}`, {

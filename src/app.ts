@@ -16,7 +16,11 @@ import {
   type SessionPayload,
 } from './auth.js';
 import type { CleanupResult, EventStore, RsvpStatus } from './store/types.js';
-import { renderHomePage } from './templates/home.js';
+import {
+  renderEventsListPage,
+  renderHomePage,
+  renderNewEventPage,
+} from './templates/home.js';
 import { renderInvitePage } from './templates/invite.js';
 import { renderLoginPage } from './templates/login.js';
 import { renderManagePage, renderNotFoundPage } from './templates/manage.js';
@@ -25,7 +29,7 @@ import {
   renderSuperAdminLoginPage,
 } from './templates/superadmin.js';
 import { buildRsvpsExcel } from './excel.js';
-import { buildIcsCalendar, buildRsvpsCsv } from './utils.js';
+import { buildIcsCalendar, buildRsvpsCsv, isEventActive } from './utils.js';
 import {
   validateEventInput,
   validateRegistrationInput,
@@ -500,18 +504,60 @@ export function createApp(config: AppConfig): Hono {
 
     const baseUrl = resolveBaseUrl(c, config.publicBaseUrl);
     const deletedNotice = c.req.query('eliminato') === '1';
-    const [myEvents, userRecord] = await Promise.all([
-      store.listEventsByOwner(session.userId),
-      store.getUserById(session.userId),
-    ]);
+    const myEvents = await store.listEventsByOwner(session.userId);
+    const activeCount = myEvents.filter((ev) => isEventActive(ev.eventDate)).length;
 
     return c.html(
       renderHomePage({
         baseUrl,
         session,
-        myEvents,
-        defaultCommunity: userRecord?.communityName || '',
+        activeCount,
+        totalCount: myEvents.length,
         deletedNotice,
+      })
+    );
+  });
+
+  // Pagina dedicata Gestisci Inviti con filtro Solo attivi (default) / Tutti
+  app.get('/inviti', async (c) => {
+    const session = getOrganizerSession(c);
+    if (!session) {
+      return c.redirect('/login?next=/inviti', 303);
+    }
+
+    triggerPeriodicCleanupIfDue();
+
+    const baseUrl = resolveBaseUrl(c, config.publicBaseUrl);
+    const filter = c.req.query('filtro') === 'tutti' ? 'all' : 'active';
+    const deletedNotice = c.req.query('eliminato') === '1';
+    const myEvents = await store.listEventsByOwner(session.userId);
+
+    return c.html(
+      renderEventsListPage({
+        baseUrl,
+        session,
+        myEvents,
+        filter,
+        deletedNotice,
+      })
+    );
+  });
+
+  // Pagina dedicata Crea Nuovo Invito
+  app.get('/nuovo', async (c) => {
+    const session = getOrganizerSession(c);
+    if (!session) {
+      return c.redirect('/login?next=/nuovo', 303);
+    }
+
+    const baseUrl = resolveBaseUrl(c, config.publicBaseUrl);
+    const userRecord = await store.getUserById(session.userId);
+
+    return c.html(
+      renderNewEventPage({
+        baseUrl,
+        session,
+        defaultCommunity: userRecord?.communityName || '',
       })
     );
   });
@@ -520,7 +566,7 @@ export function createApp(config: AppConfig): Hono {
   app.post('/events', async (c) => {
     const session = getOrganizerSession(c);
     if (!session) {
-      return c.redirect('/login', 303);
+      return c.redirect('/login?next=/nuovo', 303);
     }
 
     const baseUrl = resolveBaseUrl(c, config.publicBaseUrl);
@@ -528,23 +574,19 @@ export function createApp(config: AppConfig): Hono {
 
     const validation = validateEventInput(body as Record<string, unknown>);
     if (!validation.ok || !validation.data) {
-      const myEvents = await store.listEventsByOwner(session.userId);
       return c.html(
-        renderHomePage({
+        renderNewEventPage({
           baseUrl,
           session,
-          myEvents,
           error: validation.error,
           values: {
             title: String(body.title || ''),
             category: String(body.category || ''),
             community: String(body.community || ''),
             eventDate: String(body.eventDate || ''),
-            eventEndDate: String(body.eventEndDate || ''),
             location: String(body.location || ''),
             locationUrl: String(body.locationUrl || ''),
             description: String(body.description || ''),
-            rsvpDeadline: String(body.rsvpDeadline || ''),
           },
         }),
         400
