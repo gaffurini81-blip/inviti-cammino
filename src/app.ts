@@ -24,6 +24,7 @@ import {
   renderSuperAdminDashboardPage,
   renderSuperAdminLoginPage,
 } from './templates/superadmin.js';
+import { buildRsvpsExcel } from './excel.js';
 import { buildIcsCalendar, buildRsvpsCsv } from './utils.js';
 import {
   validateEventInput,
@@ -702,6 +703,26 @@ export function createApp(config: AppConfig): Hono {
         rsvpDeletedNotice: c.req.query('rimosso') === '1',
       })
     );
+  });
+
+  app.get('/g/:token/export.xlsx', async (c) => {
+    const token = c.req.param('token');
+    const session = getOrganizerSession(c);
+    if (!session) {
+      return c.redirect(`/login?next=${encodeURIComponent(`/g/${token}`)}`, 303);
+    }
+
+    const event = await store.getEventByManageToken(token);
+    if (!event || !canAccessEvent(session, event.ownerId)) {
+      return c.text('Non autorizzato o non trovato', event ? 403 : 404);
+    }
+    const rsvps = await store.listRsvps(event.id);
+    const buffer = await buildRsvpsExcel(event, rsvps);
+    return c.body(new Uint8Array(buffer), 200, {
+      'Content-Type':
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="adesioni-${event.id}.xlsx"`,
+    });
   });
 
   app.get('/g/:token/export.csv', async (c) => {

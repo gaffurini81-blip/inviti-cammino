@@ -27,7 +27,7 @@ export function renderManagePage(opts: ManagePageOptions): string {
   const { event, rsvps, baseUrl } = opts;
   const inviteUrl = `${baseUrl}/e/${encodeURIComponent(event.id)}`;
   const manageUrl = `${baseUrl}/g/${encodeURIComponent(event.manageToken)}`;
-  const csvUrl = `/g/${encodeURIComponent(event.manageToken)}/export.csv`;
+  const excelUrl = `/g/${encodeURIComponent(event.manageToken)}/export.xlsx`;
 
   const stats = computeEventStats(rsvps);
   const waInviteText = buildWhatsAppInviteText(event, inviteUrl);
@@ -255,8 +255,8 @@ export function renderManagePage(opts: ManagePageOptions): string {
           >
             Copia elenco per WhatsApp
           </button>
-          <a href="${escapeHtml(csvUrl)}" class="btn btn-secondary btn-sm" id="export-csv-btn">
-            Scarica Excel / CSV
+          <a href="${escapeHtml(excelUrl)}" class="btn btn-secondary btn-sm" id="export-excel-btn">
+            Scarica Excel (A4)
           </a>
         </div>
       </div>

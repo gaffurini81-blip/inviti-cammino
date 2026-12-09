@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ExcelJS from 'exceljs';
 import { createApp } from '../src/app.js';
 import { SQLiteEventStore } from '../src/store/sqlite.js';
 
@@ -152,6 +153,40 @@ test('Isolamento Multi-Comunità: Login, Registrazione libera, inviti visibili s
   const csvText = await csvRes.text();
   assert.match(csvText, /Nome \/ Famiglia;Stato;Accompagnatori;Totale Persone/);
   assert.match(csvText, /Famiglia Verdi;Partecipo;2;3;1 senza lattosio;/);
+
+  // Verifica export Excel (.xlsx) A4 con 30 righe, formattazione condizionale e 3 counter in fondo
+  const xlsxRes = await app.request(`/g/${tokenMarco}/export.xlsx`, {
+    headers: { Cookie: cookieMarco },
+  });
+  assert.equal(xlsxRes.status, 200);
+  assert.match(
+    xlsxRes.headers.get('content-type') || '',
+    /spreadsheetml\.sheet/
+  );
+  const xlsxBuf = Buffer.from(await xlsxRes.arrayBuffer());
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(xlsxBuf as unknown as ArrayBuffer);
+
+  const sheet = wb.getWorksheet('Adesioni');
+  assert.ok(sheet, 'Deve esistere il foglio Adesioni');
+  assert.equal(sheet.pageSetup.paperSize, 9, 'Deve essere formato A4');
+  assert.equal(sheet.pageSetup.orientation, 'portrait');
+  assert.equal(sheet.getCell('A1').value, 'CONVIVENZA PRIMA COMUNITÀ');
+  assert.equal(sheet.getCell('B4').value, 'NOME / FAMIGLIA');
+  assert.equal(sheet.getCell('C4').value, 'STATO');
+  assert.equal(sheet.getCell('D4').value, 'TOTALE PERSONE');
+  assert.equal(sheet.getCell('E4').value, 'NOTE / ESIGENZE ALIMENTARI');
+  assert.equal(sheet.getCell('B5').value, 'Famiglia Verdi');
+  assert.equal(sheet.getCell('D5').value, 3);
+  // 30 righe predisposte (righe 5..34) + spacer riga 35 + 3 counter righe 36..38
+  assert.equal(sheet.getCell('A34').value, 30);
+  assert.equal(sheet.getCell('A36').value, 'PRESENTI (Partecipo)');
+  assert.equal(sheet.getCell('A37').value, 'IN FORSE (Forse)');
+  assert.equal(sheet.getCell('A38').value, 'ASSENTI (Non posso)');
+  assert.deepEqual(sheet.getCell('D36').value, {
+    formula: 'SUMIF(C5:C34,"Partecipo",D5:D34)',
+    result: 3,
+  });
 
   store.close();
 });
